@@ -1,0 +1,50 @@
+=== 1. Smoke correctness ===
+answer='323' (expect 323) prompt=37 comp=4 ttft=96ms
+
+=== 2. Warmup ===
+GPU: 0, 36609 MiB, 40960 MiB, 118.07 W, 81 % | 1, 36609 MiB, 40960 MiB, 116.58 W, 82 %
+
+=== 3. Concurrency sweep (max_tokens=256, distinct prompts to avoid prefix-cache cheating) ===
+conc |    ok |   agg_tps | req_tps_med | ttft_p50_ms | ttft_p95_ms |  wall_s
+   1 |  1/1  |     239.1 |       255.4 |          57 |          57 |    1.07
+   4 |  4/4  |     481.8 |       140.0 |         136 |         136 |    2.13
+   8 |  8/8  |     868.1 |       127.7 |         149 |         158 |    2.36
+  16 | 16/16 |    1251.2 |        94.7 |         258 |         267 |    3.27
+  32 | 32/32 |    1479.6 |        69.0 |        1361 |        1524 |    5.54
+  64 | 64/64 |    2443.0 |        45.1 |         520 |         686 |    6.71
+
+=== 4. Long-context prefill test (~16K & ~28K tokens, unique prefix) ===
+prompt_tok=19121 ttft=2.39s prefill=8000 tok/s reply='已收到。'
+rep=1100 ERR: HTTP Error 400: Bad Request
+
+=== 5. Vision test (4 distinct solid 640x360 PNGs) ===
+vision reply='红、绿、蓝、黄' prompt=933 ttft=0.39s total=0.42s
+
+=== 6. Post-run GPU & /metrics (spec_decode/kv_cache) ===
+0, 37125 MiB, 40960 MiB, 147.85 W, 64 %
+1, 37125 MiB, 40960 MiB, 132.56 W, 68 %
+  vllm:spec_decode_num_drafts_total{engine="0",model_name="qwen4-35b-a3b-awq"} 10996.0
+  vllm:spec_decode_num_drafts_created{engine="0",model_name="qwen4-35b-a3b-awq"} 1.7975215523083704e+09
+  vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="qwen4-35b-a3b-awq"} 32988.0
+  vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="qwen4-35b-a3b-awq"} 1.797521552308405e+09
+  vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="qwen4-35b-a3b-awq"} 21172.0
+  vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="qwen4-35b-a3b-awq"} 1.7975215523084288e+09
+  vllm:spec_decode_num_verified_tokens_total{engine="0",model_name="qwen4-35b-a3b-awq"} 32988.0
+  vllm:spec_decode_num_verified_tokens_created{engine="0",model_name="qwen4-35b-a3b-awq"} 1.7975215523084488e+09
+  vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="0"} 8841.0
+  vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="1"} 6947.0
+  vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="2"} 5384.0
+  vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="0"} 1.7975215523085032e+09
+  vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="1"} 1.79752155230851e+09
+  vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="2"} 1.7975215523085155e+09
+  vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="0"} 10996.0
+  vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="1"} 10996.0
+  vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="2"} 10996.0
+  vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="0"} 1.7975215523085232e+09
+  vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="1"} 1.7975215523085287e+09
+  vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="2"} 1.7975215523085332e+09
+  vllm:num_requests_running{engine="0",model_name="qwen4-35b-a3b-awq"} 0.0
+  vllm:num_requests_waiting{engine="0",model_name="qwen4-35b-a3b-awq"} 0.0
+  vllm:num_requests_waiting_by_reason{engine="0",model_name="qwen4-35b-a3b-awq",reason="capacity"} 0.0
+  vllm:num_requests_waiting_by_reason{engine="0",model_name="qwen4-35b-a3b-awq",reason="deferred"} 0.0
+  vllm:kv_cache_usage_perc{engine="0",model_name="qwen4-35b-a3b-awq"} 0.0

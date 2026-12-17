@@ -1,0 +1,45 @@
+=== 1. Smoke correctness ===
+answer='323' (expect 323) prompt=37 comp=4 ttft=63ms
+
+=== 2. Warmup ===
+GPU: 0, 37125 MiB, 40960 MiB, 119.42 W, 82 % | 1, 37125 MiB, 40960 MiB, 124.37 W, 90 %
+
+=== 3. Concurrency sweep (max_tokens=512, distinct prompts to avoid prefix-cache cheating) ===
+conc |    ok |   agg_tps | req_tps_med | ttft_p50_ms | ttft_p95_ms |  wall_s
+   1 |  1/1  |     260.4 |       268.9 |          64 |          64 |    1.97
+   8 |  8/8  |     892.4 |       127.7 |         142 |         143 |    4.59
+  16 | 16/16 |    1297.7 |        90.8 |         259 |         261 |    6.31
+  32 | 32/32 |    1752.8 |        61.8 |         488 |         491 |    9.35
+  64 | 64/64 |    2515.7 |        43.7 |         493 |         656 |   13.03
+
+=== 5. Vision test (4 distinct solid 640x360 PNGs) ===
+vision reply='红、绿、蓝、黄' prompt=933 ttft=0.17s total=0.19s
+
+=== 6. Post-run GPU & /metrics (spec_decode/kv_cache) ===
+0, 37125 MiB, 40960 MiB, 136.56 W, 60 %
+1, 37125 MiB, 40960 MiB, 118.42 W, 61 %
+  vllm:spec_decode_num_drafts_total{engine="0",model_name="qwen4-35b-a3b-awq"} 32313.0
+  vllm:spec_decode_num_drafts_created{engine="0",model_name="qwen4-35b-a3b-awq"} 1.7975215523083704e+09
+  vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="qwen4-35b-a3b-awq"} 96939.0
+  vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="qwen4-35b-a3b-awq"} 1.797521552308405e+09
+  vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="qwen4-35b-a3b-awq"} 61968.0
+  vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="qwen4-35b-a3b-awq"} 1.7975215523084288e+09
+  vllm:spec_decode_num_verified_tokens_total{engine="0",model_name="qwen4-35b-a3b-awq"} 96939.0
+  vllm:spec_decode_num_verified_tokens_created{engine="0",model_name="qwen4-35b-a3b-awq"} 1.7975215523084488e+09
+  vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="0"} 25960.0
+  vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="1"} 20296.0
+  vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="2"} 15712.0
+  vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="0"} 1.7975215523085032e+09
+  vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="1"} 1.79752155230851e+09
+  vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="2"} 1.7975215523085155e+09
+  vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="0"} 32313.0
+  vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="1"} 32313.0
+  vllm:spec_decode_num_verified_tokens_per_pos_total{engine="0",model_name="qwen4-35b-a3b-awq",position="2"} 32313.0
+  vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="0"} 1.7975215523085232e+09
+  vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="1"} 1.7975215523085287e+09
+  vllm:spec_decode_num_verified_tokens_per_pos_created{engine="0",model_name="qwen4-35b-a3b-awq",position="2"} 1.7975215523085332e+09
+  vllm:num_requests_running{engine="0",model_name="qwen4-35b-a3b-awq"} 0.0
+  vllm:num_requests_waiting{engine="0",model_name="qwen4-35b-a3b-awq"} 0.0
+  vllm:num_requests_waiting_by_reason{engine="0",model_name="qwen4-35b-a3b-awq",reason="capacity"} 0.0
+  vllm:num_requests_waiting_by_reason{engine="0",model_name="qwen4-35b-a3b-awq",reason="deferred"} 0.0
+  vllm:kv_cache_usage_perc{engine="0",model_name="qwen4-35b-a3b-awq"} 0.0
