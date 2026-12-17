@@ -1,0 +1,67 @@
+{
+  "label": "R7_dp2_256k_dual",
+  "urls": [
+    "http://127.0.0.1:8001",
+    "http://127.0.0.1:8002"
+  ],
+  "max_tok": 512,
+  "concurrency": [
+    {
+      "conc": 2,
+      "ok": 2,
+      "total": 2,
+      "agg_tps": 343.4,
+      "req_tps_med": 179.2,
+      "ttft_p50_ms": 66.0,
+      "ttft_p95_ms": 66.0,
+      "wall_s": 2.98
+    },
+    {
+      "conc": 32,
+      "ok": 32,
+      "total": 32,
+      "agg_tps": 2102.6,
+      "req_tps_med": 81.0,
+      "ttft_p50_ms": 1269.0,
+      "ttft_p95_ms": 1280.0,
+      "wall_s": 7.79
+    },
+    {
+      "conc": 48,
+      "ok": 48,
+      "total": 48,
+      "agg_tps": 3469.2,
+      "req_tps_med": 77.9,
+      "ttft_p50_ms": 262.0,
+      "ttft_p95_ms": 320.0,
+      "wall_s": 7.08
+    },
+    {
+      "conc": 64,
+      "ok": 64,
+      "total": 64,
+      "agg_tps": 3956.4,
+      "req_tps_med": 67.3,
+      "ttft_p50_ms": 398.0,
+      "ttft_p95_ms": 408.0,
+      "wall_s": 8.28
+    },
+    {
+      "conc": 80,
+      "ok": 80,
+      "total": 80,
+      "agg_tps": 4377.8,
+      "req_tps_med": 59.1,
+      "ttft_p50_ms": 416.0,
+      "ttft_p95_ms": 432.0,
+      "wall_s": 9.36
+    }
+  ],
+  "card0_128k": {
+    "prompt_tok": 127920,
+    "ttft_s": 10.65,
+    "prefill_tps": 12011.0,
+    "decode_tps": 137.8
+  },
+  "gpu_post": "0, 38335 MiB, 40960 MiB, 164.82 W, 98 %\n1, 38335 MiB, 40960 MiB, 37.55 W, 0 %"
+}

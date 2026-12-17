@@ -1,0 +1,14 @@
+================ DUAL DP=2 BENCH: R7_dp2_256k_dual (['http://127.0.0.1:8001', 'http://127.0.0.1:8002']) ================
+Smoke[0] (http://127.0.0.1:8001): answer='323' ttft=154ms
+Smoke[1] (http://127.0.0.1:8002): answer='323' ttft=84ms
+
+conc |      ok |   agg_tps |  req_med | ttft_p50 | ttft_p95 | wall_s
+   2 |   2/2   |     343.4 |    179.2 |     66ms |     66ms |   2.98
+  32 |  32/32  |    2102.6 |     81.0 |   1269ms |   1280ms |   7.79
+  48 |  48/48  |    3469.2 |     77.9 |    262ms |    320ms |   7.08
+  64 |  64/64  |    3956.4 |     67.3 |    398ms |    408ms |   8.28
+  80 |  80/80  |    4377.8 |     59.1 |    416ms |    432ms |   9.36
+
+=== Single-card DP 128K prefill check on card0 ===
+card0 128K prompt=127920 ttft=10.65s prefill=12011 tok/s dec=137.8 tok/s
+GPU post-run: 0, 38335 MiB, 40960 MiB, 164.82 W, 98 % | 1, 38335 MiB, 40960 MiB, 37.55 W, 0 %
