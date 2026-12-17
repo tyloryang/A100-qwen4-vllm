@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
 MODE="${1:-disk}"           # disk (safe on CentOS 7 + driver 550.78)
 MAX_LEN="${MAX_LEN:-32768}"
 MAX_SEQS="${MAX_SEQS:-128}"
@@ -8,6 +11,9 @@ GPU_UTIL="${GPU_UTIL:-0.95}"
 BATCHED="${BATCHED:-4096}"
 MTP="${MTP:-3}"
 ATOMIC_ADD="${ATOMIC_ADD:-1}"
+MODEL_DIR="${MODEL_DIR:-/root/models/Qwen4-35B-A3B-AWQ-4bit}"
+COMPAT_DIR="${COMPAT_DIR:-/opt/cuda-compat-13-0}"
+SKIP_COMPAT="${SKIP_COMPAT:-0}"
 EXTRA="${EXTRA:-}"
 NAME="vllm-qwen4-${MODE}"
 
@@ -20,6 +26,24 @@ else
   exit 1
 fi
 
+PATCH_FILE="${COMPAT_DIR}/ngram_embedding_pread.py"
+if [ ! -f "$PATCH_FILE" ]; then
+  PATCH_FILE="${REPO_ROOT}/patches/ngram_embedding_pread.py"
+fi
+if [ ! -f "$PATCH_FILE" ]; then
+  echo "Missing ngram_embedding_pread.py; run ./scripts/setup_env.sh first." >&2
+  exit 1
+fi
+
+COMPAT_ARGS=()
+if [ "$SKIP_COMPAT" != "1" ]; then
+  if [ ! -f "${COMPAT_DIR}/libcuda.so.1" ]; then
+    echo "Missing ${COMPAT_DIR}/libcuda.so.1; run ./scripts/setup_env.sh first (or set SKIP_COMPAT=1 on driver >= 570)." >&2
+    exit 1
+  fi
+  COMPAT_ARGS=(-v "${COMPAT_DIR}:/opt/compat130:ro" -e "LD_LIBRARY_PATH=/opt/compat130:/usr/local/nvidia/lib64:/usr/local/cuda/lib64")
+fi
+
 SPEC_ARGS=()
 if [ "$MTP" -gt 0 ]; then
   SPEC_ARGS=(--speculative-config "{\"method\":\"mtp\",\"num_speculative_tokens\":${MTP},\"index_share_for_mtp_iteration\":true}")
@@ -30,12 +54,7 @@ if [ -n "$BATCHED" ]; then
   BATCH_ARGS=(--max-num-batched-tokens "$BATCHED")
 fi
 
-PATCH_ARGS=()
-if [ -f /opt/cuda-compat-13-0/ngram_embedding_pread.py ]; then
-  PATCH_ARGS=(-v /opt/cuda-compat-13-0/ngram_embedding_pread.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ngram_embedding.py:ro)
-fi
-
-docker rm -f vllm-qwen4-gpu vllm-qwen4-disk 2>/dev/null || true
+docker rm -f vllm-qwen4-gpu vllm-qwen4-disk vllm-qwen4-card0 vllm-qwen4-card1 2>/dev/null || true
 
 # Note:
 # - Never add --ulimit memlock=-1:-1 or cpu_offload=false on CentOS 7 kernel 3.10 + nvidia 550.78
@@ -47,10 +66,9 @@ docker run -d --name "$NAME" \
   -p 8000:8000 \
   -e NVIDIA_DISABLE_REQUIRE=1 \
   -e VLLM_MARLIN_USE_ATOMIC_ADD="$ATOMIC_ADD" \
-  -v /opt/cuda-compat-13-0:/opt/compat130:ro \
-  "${PATCH_ARGS[@]+"${PATCH_ARGS[@]}"}" \
-  -e LD_LIBRARY_PATH=/opt/compat130:/usr/local/nvidia/lib64:/usr/local/cuda/lib64 \
-  --mount type=bind,source=/root/models/Qwen4-35B-A3B-AWQ-4bit,target=/models/qwen4-awq,readonly \
+  "${COMPAT_ARGS[@]+"${COMPAT_ARGS[@]}"}" \
+  -v "${PATCH_FILE}:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ngram_embedding.py:ro" \
+  --mount "type=bind,source=${MODEL_DIR},target=/models/qwen4-awq,readonly" \
   vllm/vllm-openai:qwen4 /models/qwen4-awq \
   --trust-remote-code \
   --served-model-name qwen4-35b-a3b-awq \
@@ -68,4 +86,4 @@ docker run -d --name "$NAME" \
   $EXTRA \
   --host 0.0.0.0 --port 8000
 
-echo "Started $NAME (MODE=$MODE MAX_LEN=$MAX_LEN MAX_SEQS=$MAX_SEQS GPU_UTIL=$GPU_UTIL BATCHED=$BATCHED MTP=$MTP ATOMIC_ADD=$ATOMIC_ADD EXTRA=$EXTRA)"
+echo "Started $NAME (MODE=$MODE MAX_LEN=$MAX_LEN MAX_SEQS=$MAX_SEQS GPU_UTIL=$GPU_UTIL BATCHED=$BATCHED MTP=$MTP ATOMIC_ADD=$ATOMIC_ADD)"

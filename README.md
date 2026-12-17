@@ -14,6 +14,7 @@ E:\project\A100-qwen4-vllm\
 ├── 1-部署过程与踩坑排查手册.md            # 部署全流程与 6 个真实故障根因修复
 ├── 2-调优压测总结报告.md                  # R0–R7 全部实测矩阵、256K 压测、TP=2 vs DP=2
 ├── scripts\
+│   ├── setup_env.sh                       # 一键初始化：拉渡渡鸟镜像 + 提取 cuda-compat-13-0 + 生成 pread 补丁 + 验卡
 │   ├── dl_xbl916_mp.py                    # 4 进程×12 线程断点续传 + SHA-256 校验下载器
 │   ├── vllm_launch_opt.sh                 # TP=2 主部署启动脚本（支持 32K/256K、MTP 调参）
 │   ├── vllm_launch_dp_seq.sh              # DP=2 双容器错峰启动脚本（:8001 + :8002，256K）
@@ -21,7 +22,8 @@ E:\project\A100-qwen4-vllm\
 │   ├── bench_256k.py                      # 256K 防缓存口令召回 + 高并发压测脚本
 │   └── bench_dp2.py                       # 双端口 DP=2（:8001 + :8002）并发压测脚本
 ├── patches\
-│   └── ngram_embedding_pread.py           # 仅 2 行修改：os.preadv -> os.pread（适配 Docker 20.10 seccomp）
+│   ├── ngram_embedding_pread.patch        # 统一 diff 补丁（3 行改 os.preadv -> os.pread）
+│   └── ngram_embedding_pread.py           # 对应完整替换文件（Docker 运行时只读挂载）
 └── results\
     ├── bench_disk_mtp3.log                # R0 冷态 256-tok 首轮基线
     ├── bench_disk_mtp3_warm512.log        # R0 热态 512-tok 基线
@@ -65,6 +67,25 @@ E:\project\A100-qwen4-vllm\
 - **选 `TP=2`**：需要同时跑 **3 路以上 `200K–256K`** 长文、大量共享几十 K 系统提示词的多轮 Agent，或单容器省心运维 / 低并发 **`288.6 tok/s`** 秒回。
 
 详见完整数据：[2-调优压测总结报告.md](2-调优压测总结报告.md)。
+
+## 从 GitHub 零基础一键复现步骤
+
+> 说明：官方 `vllm/vllm-openai:qwen4` 镜像已预编译 `sm_80`（A100）及 Marlin 内核，**本次没有任何 C++/CUDA 源码编译**；对镜像的全部调整均为**只读外挂**（`cuda-compat-13-0` + `patches/ngram_embedding_pread.py`），已全部脚本化进仓库：
+
+```bash
+# 1. 拉取仓库并赋权
+git clone https://github.com/tyloryang/A100-qwen4-vllm.git
+cd A100-qwen4-vllm
+chmod +x scripts/*.sh scripts/*.py
+
+# 2. 一键初始化镜像与运行环境（拉渡渡鸟镜像 + 下载校验 cuda-compat-13-0 + 生成 pread 补丁 + PyTorch/Marlin 冒烟）
+./scripts/setup_env.sh
+
+# 3. 多进程断点续传下载并全量 SHA-256 校验 Qwen4-35B-A3B-AWQ-4bit (63.93 GB)
+PROCS=4 THREADS=12 OUT_DIR=/root/models/Qwen4-35B-A3B-AWQ-4bit python3 -u scripts/dl_xbl916_mp.py
+
+# 4. 启动服务（按需任选下面四档之一；若宿主机驱动 >= 570 且原生支持 CUDA 13.2，可加 SKIP_COMPAT=1）
+```
 
 ## 四档推荐启动命令
 

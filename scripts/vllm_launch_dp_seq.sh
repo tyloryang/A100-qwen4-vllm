@@ -3,6 +3,9 @@
 # Prevents simultaneous 2x 24.5GB loading from exceeding 31 GiB RAM and triggering nvidia 550.78 nv_alloc_system_pages panic.
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
 MAX_LEN="${MAX_LEN:-262144}"
 MAX_SEQS="${MAX_SEQS:-48}"
 GPU_UTIL="${GPU_UTIL:-0.95}"
@@ -10,6 +13,26 @@ BATCHED="${BATCHED:-4096}"
 MTP="${MTP:-1}"
 ATOMIC_ADD="${ATOMIC_ADD:-1}"
 MODEL_DIR="${MODEL_DIR:-/root/models/Qwen4-35B-A3B-AWQ-4bit}"
+COMPAT_DIR="${COMPAT_DIR:-/opt/cuda-compat-13-0}"
+SKIP_COMPAT="${SKIP_COMPAT:-0}"
+
+PATCH_FILE="${COMPAT_DIR}/ngram_embedding_pread.py"
+if [ ! -f "$PATCH_FILE" ]; then
+  PATCH_FILE="${REPO_ROOT}/patches/ngram_embedding_pread.py"
+fi
+if [ ! -f "$PATCH_FILE" ]; then
+  echo "Missing ngram_embedding_pread.py; run ./scripts/setup_env.sh first." >&2
+  exit 1
+fi
+
+COMPAT_ARGS=()
+if [ "$SKIP_COMPAT" != "1" ]; then
+  if [ ! -f "${COMPAT_DIR}/libcuda.so.1" ]; then
+    echo "Missing ${COMPAT_DIR}/libcuda.so.1; run ./scripts/setup_env.sh first (or set SKIP_COMPAT=1 on driver >= 570)." >&2
+    exit 1
+  fi
+  COMPAT_ARGS=(-v "${COMPAT_DIR}:/opt/compat130:ro" -e "LD_LIBRARY_PATH=/opt/compat130:/usr/local/nvidia/lib64:/usr/local/cuda/lib64")
+fi
 
 start_card() {
   local idx="$1" port="$2" name="vllm-qwen4-card${1}"
@@ -19,9 +42,8 @@ start_card() {
     -p "${port}:8000" \
     -e NVIDIA_DISABLE_REQUIRE=1 \
     -e VLLM_MARLIN_USE_ATOMIC_ADD="$ATOMIC_ADD" \
-    -v /opt/cuda-compat-13-0:/opt/compat130:ro \
-    -v /opt/cuda-compat-13-0/ngram_embedding_pread.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ngram_embedding.py:ro \
-    -e LD_LIBRARY_PATH=/opt/compat130:/usr/local/nvidia/lib64:/usr/local/cuda/lib64 \
+    "${COMPAT_ARGS[@]+"${COMPAT_ARGS[@]}"}" \
+    -v "${PATCH_FILE}:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ngram_embedding.py:ro" \
     --mount "type=bind,source=${MODEL_DIR},target=/models/qwen4-awq,readonly" \
     vllm/vllm-openai:qwen4 /models/qwen4-awq \
     --trust-remote-code \

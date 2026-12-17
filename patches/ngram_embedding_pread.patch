@@ -1,0 +1,14 @@
+--- a/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
++++ b/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+@@ -188,7 +188,9 @@
+                 fd, lo * page, (hi - lo + 1) * page, os.POSIX_FADV_WILLNEED
+             )
+         for row, fd, offset in zip(rows.numpy(), fds[shard].tolist(), start.tolist()):
+-            if os.preadv(fd, [row], offset) != row_bytes:
++            _buf = os.pread(fd, row_bytes, offset)
++            if len(_buf) != row_bytes:
+                 raise ValueError(
+                     f"PLE shard file {os.readlink(f'/proc/self/fd/{fd}')} is "
+                     f"truncated at offset {offset}"
+                 )
++            row[:] = memoryview(_buf)
