@@ -1,0 +1,46 @@
+{
+  "label": "R4_60tps_probe",
+  "max_tok": 512,
+  "concurrency": [
+    {
+      "conc": 32,
+      "ok": 32,
+      "total": 32,
+      "agg_tps": 1944.0,
+      "req_tps_med": 65.3,
+      "ttft_p50_ms": 364.0,
+      "ttft_p95_ms": 533.0,
+      "wall_s": 8.43,
+      "mtp_acc_pct": 84.2,
+      "tok_per_step": 1.84
+    },
+    {
+      "conc": 40,
+      "ok": 40,
+      "total": 40,
+      "agg_tps": 1974.3,
+      "req_tps_med": 52.9,
+      "ttft_p50_ms": 520.0,
+      "ttft_p95_ms": 524.0,
+      "wall_s": 10.37,
+      "mtp_acc_pct": 83.2,
+      "tok_per_step": 1.83
+    },
+    {
+      "conc": 48,
+      "ok": 48,
+      "total": 48,
+      "agg_tps": 2306.3,
+      "req_tps_med": 51.7,
+      "ttft_p50_ms": 519.0,
+      "ttft_p95_ms": 524.0,
+      "wall_s": 10.66,
+      "mtp_acc_pct": 84.2,
+      "tok_per_step": 1.84
+    }
+  ],
+  "long_ctx": [],
+  "vision": null,
+  "smoke": "323",
+  "gpu_post": "0, 38155 MiB, 40960 MiB, 121.76 W, 76 %\n1, 38155 MiB, 40960 MiB, 119.59 W, 77 %"
+}

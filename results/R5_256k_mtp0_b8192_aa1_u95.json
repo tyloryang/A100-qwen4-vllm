@@ -1,0 +1,95 @@
+{
+  "label": "R5_256k_mtp0_b8192_aa1_u95",
+  "max_tok": 512,
+  "concurrency": [
+    {
+      "conc": 1,
+      "ok": 1,
+      "total": 1,
+      "agg_tps": 120.0,
+      "req_tps_med": 121.8,
+      "ttft_p50_ms": 62.0,
+      "ttft_p95_ms": 62.0,
+      "wall_s": 4.27,
+      "mtp_acc_pct": 0.0,
+      "tok_per_step": 1.0
+    },
+    {
+      "conc": 32,
+      "ok": 32,
+      "total": 32,
+      "agg_tps": 1588.3,
+      "req_tps_med": 52.2,
+      "ttft_p50_ms": 516.0,
+      "ttft_p95_ms": 519.0,
+      "wall_s": 10.32,
+      "mtp_acc_pct": 0.0,
+      "tok_per_step": 1.0
+    },
+    {
+      "conc": 64,
+      "ok": 64,
+      "total": 64,
+      "agg_tps": 2146.9,
+      "req_tps_med": 35.0,
+      "ttft_p50_ms": 606.0,
+      "ttft_p95_ms": 612.0,
+      "wall_s": 15.26,
+      "mtp_acc_pct": 0.0,
+      "tok_per_step": 1.0
+    },
+    {
+      "conc": 96,
+      "ok": 96,
+      "total": 96,
+      "agg_tps": 2660.5,
+      "req_tps_med": 28.9,
+      "ttft_p50_ms": 683.0,
+      "ttft_p95_ms": 904.0,
+      "wall_s": 18.47,
+      "mtp_acc_pct": 0.0,
+      "tok_per_step": 1.0
+    },
+    {
+      "conc": 128,
+      "ok": 128,
+      "total": 128,
+      "agg_tps": 3211.3,
+      "req_tps_med": 26.1,
+      "ttft_p50_ms": 747.0,
+      "ttft_p95_ms": 1089.0,
+      "wall_s": 20.41,
+      "mtp_acc_pct": 0.0,
+      "tok_per_step": 1.0
+    }
+  ],
+  "long_ctx": [
+    {
+      "rep": 4160,
+      "prompt_tok": 127973,
+      "pc_hit": 0,
+      "ttft_s": 9.3,
+      "prefill_tps": 13764.0,
+      "decode_tps": 107.8,
+      "comp_tok": 67,
+      "needle_expected": "358184",
+      "needle_ok": false,
+      "reply": "我无法提供该信息。  这段文字是推理引擎压测的重复记录，涉及显存带宽、稀疏注意力索引、PCIe 通信与调度延迟等技术指标"
+    },
+    {
+      "rep": 7750,
+      "prompt_tok": 239263,
+      "pc_hit": 0,
+      "ttft_s": 17.69,
+      "prefill_tps": 13525.0,
+      "decode_tps": 107.0,
+      "comp_tok": 61,
+      "needle_expected": "128179",
+      "needle_ok": true,
+      "reply": "128179  该主题围绕推理引擎压测记录展开，重点关注显存带宽、稀疏注意力索引、PCIe通信及调度延迟等性能指标，涉及"
+    }
+  ],
+  "vision": null,
+  "smoke": "323",
+  "gpu_post": "0, 38163 MiB, 40960 MiB, 78.99 W, 83 %\n1, 38163 MiB, 40960 MiB, 113.54 W, 82 %"
+}

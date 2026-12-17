@@ -1,0 +1,9 @@
+================ 256K BENCH: R4_60tps_probe ================
+Smoke: answer='323' ttft=81ms
+
+=== Concurrency sweep (max_tokens=512) ===
+conc |      ok |   agg_tps |  req_med | ttft_p50 | ttft_p95 | wall_s | mtp_acc | tok/step
+  32 |  32/32  |    1944.0 |     65.3 |    364ms |    533ms |   8.43 |   84.2% |     1.84
+  40 |  40/40  |    1974.3 |     52.9 |    520ms |    524ms |  10.37 |   83.2% |     1.83
+  48 |  48/48  |    2306.3 |     51.7 |    519ms |    524ms |  10.66 |   84.2% |     1.84
+GPU post-run: 0, 38155 MiB, 40960 MiB, 121.76 W, 76 % | 1, 38155 MiB, 40960 MiB, 119.59 W, 77 %

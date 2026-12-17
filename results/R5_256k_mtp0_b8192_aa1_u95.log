@@ -1,0 +1,16 @@
+================ 256K BENCH: R5_256k_mtp0_b8192_aa1_u95 ================
+Smoke: answer='323' ttft=93ms
+
+=== Concurrency sweep (max_tokens=512) ===
+conc |      ok |   agg_tps |  req_med | ttft_p50 | ttft_p95 | wall_s | mtp_acc | tok/step
+   1 |   1/1   |     120.0 |    121.8 |     62ms |     62ms |   4.27 |    0.0% |     1.00
+  32 |  32/32  |    1588.3 |     52.2 |    516ms |    519ms |  10.32 |    0.0% |     1.00
+  64 |  64/64  |    2146.9 |     35.0 |    606ms |    612ms |  15.26 |    0.0% |     1.00
+  96 |  96/96  |    2660.5 |     28.9 |    683ms |    904ms |  18.47 |    0.0% |     1.00
+ 128 | 128/128 |    3211.3 |     26.1 |    747ms |   1089ms |  20.41 |    0.0% |     1.00
+
+=== Uncached Long-Context Prefill + Needle Recall + Decode (up to ~240K) ===
+prompt_tok | pc_hit |  ttft_s | prefill_tps |  dec_tps | needle_ok | reply
+    127973 |      0 |    9.30 |       13764 |    107.8 |     False | 我无法提供该信息。  这段文字是推理引擎压测的重复记录，涉及显存带宽、稀疏注意力索引、PCIe 通信与调度延迟等技术指标
+    239263 |      0 |   17.69 |       13525 |    107.0 |      True | 128179  该主题围绕推理引擎压测记录展开，重点关注显存带宽、稀疏注意力索引、PCIe通信及调度延迟等性能指标，涉及
+GPU post-run: 0, 38163 MiB, 40960 MiB, 78.99 W, 83 % | 1, 38163 MiB, 40960 MiB, 113.54 W, 82 %

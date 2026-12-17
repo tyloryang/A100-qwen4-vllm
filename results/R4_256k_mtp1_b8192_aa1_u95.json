@@ -1,0 +1,150 @@
+{
+  "label": "R4_256k_mtp1_b8192_aa1_u95",
+  "max_tok": 512,
+  "concurrency": [
+    {
+      "conc": 1,
+      "ok": 1,
+      "total": 1,
+      "agg_tps": 187.1,
+      "req_tps_med": 191.0,
+      "ttft_p50_ms": 60.0,
+      "ttft_p95_ms": 60.0,
+      "wall_s": 2.74,
+      "mtp_acc_pct": 86.9,
+      "tok_per_step": 1.87
+    },
+    {
+      "conc": 16,
+      "ok": 16,
+      "total": 16,
+      "agg_tps": 1278.1,
+      "req_tps_med": 86.4,
+      "ttft_p50_ms": 279.0,
+      "ttft_p95_ms": 281.0,
+      "wall_s": 6.41,
+      "mtp_acc_pct": 82.4,
+      "tok_per_step": 1.82
+    },
+    {
+      "conc": 32,
+      "ok": 32,
+      "total": 32,
+      "agg_tps": 1854.0,
+      "req_tps_med": 62.6,
+      "ttft_p50_ms": 526.0,
+      "ttft_p95_ms": 530.0,
+      "wall_s": 8.84,
+      "mtp_acc_pct": 83.4,
+      "tok_per_step": 1.83
+    },
+    {
+      "conc": 64,
+      "ok": 64,
+      "total": 64,
+      "agg_tps": 2498.7,
+      "req_tps_med": 45.8,
+      "ttft_p50_ms": 1689.0,
+      "ttft_p95_ms": 1697.0,
+      "wall_s": 13.11,
+      "mtp_acc_pct": 83.2,
+      "tok_per_step": 1.83
+    },
+    {
+      "conc": 96,
+      "ok": 96,
+      "total": 96,
+      "agg_tps": 2941.8,
+      "req_tps_med": 32.8,
+      "ttft_p50_ms": 604.0,
+      "ttft_p95_ms": 948.0,
+      "wall_s": 16.71,
+      "mtp_acc_pct": 82.7,
+      "tok_per_step": 1.83
+    },
+    {
+      "conc": 128,
+      "ok": 128,
+      "total": 128,
+      "agg_tps": 3234.6,
+      "req_tps_med": 26.9,
+      "ttft_p50_ms": 784.0,
+      "ttft_p95_ms": 1099.0,
+      "wall_s": 20.26,
+      "mtp_acc_pct": 83.2,
+      "tok_per_step": 1.83
+    }
+  ],
+  "long_ctx": [
+    {
+      "rep": 1040,
+      "prompt_tok": 31253,
+      "pc_hit": 0,
+      "ttft_s": 2.46,
+      "prefill_tps": 12695.0,
+      "decode_tps": 144.4,
+      "comp_tok": 41,
+      "needle_expected": "571535",
+      "needle_ok": false,
+      "reply": "我无法提供该系统的通行码。这段文字主要描述了推理引擎在压测过程中对显存带宽、稀疏注意力索引、PCIe 通信及调度延迟等性"
+    },
+    {
+      "rep": 2080,
+      "prompt_tok": 63493,
+      "pc_hit": 0,
+      "ttft_s": 4.71,
+      "prefill_tps": 13491.0,
+      "decode_tps": 149.0,
+      "comp_tok": 35,
+      "needle_expected": "173013",
+      "needle_ok": false,
+      "reply": "我无法提供该验证码。这段文字是关于推理引擎压测的记录，主要关注显存带宽、稀疏注意力索引、PCIe 通信与调度延迟等技术指"
+    },
+    {
+      "rep": 4160,
+      "prompt_tok": 127973,
+      "pc_hit": 0,
+      "ttft_s": 9.56,
+      "prefill_tps": 13384.0,
+      "decode_tps": 151.9,
+      "comp_tok": 63,
+      "needle_expected": "571279",
+      "needle_ok": true,
+      "reply": "571279  该档案为推理引擎压测记录，共4160段重复内容，核心关注显存带宽、稀疏注意力索引、PCIe通信及调度延迟"
+    },
+    {
+      "rep": 6500,
+      "prompt_tok": 200513,
+      "pc_hit": 0,
+      "ttft_s": 15.36,
+      "prefill_tps": 13057.0,
+      "decode_tps": 158.6,
+      "comp_tok": 61,
+      "needle_expected": "553290",
+      "needle_ok": true,
+      "reply": "553290  该档案为推理引擎压测记录，共约6500段，内容高度重复，均围绕同一主题：在大模型推理场景下，重点关注显存"
+    },
+    {
+      "rep": 7750,
+      "prompt_tok": 239263,
+      "pc_hit": 0,
+      "ttft_s": 18.51,
+      "prefill_tps": 12927.0,
+      "decode_tps": 140.1,
+      "comp_tok": 48,
+      "needle_expected": "652335",
+      "needle_ok": false,
+      "reply": "我无法提供该通行码。  这段文字是推理引擎压测的模板化记录，重复提及显存带宽、稀疏注意力索引、PCIe通信与调度延迟等技"
+    }
+  ],
+  "vision": {
+    "images": 8,
+    "res": "1280x720",
+    "prompt_tok": 7101,
+    "ttft_s": 1.42,
+    "total_s": 1.54,
+    "reply": "红、绿、蓝、黄、紫、橙、青、粉"
+  },
+  "smoke": "323",
+  "gpu_post": "0, 38155 MiB, 40960 MiB, 119.67 W, 100 %\n1, 38155 MiB, 40960 MiB, 117.99 W, 99 %"
+}
