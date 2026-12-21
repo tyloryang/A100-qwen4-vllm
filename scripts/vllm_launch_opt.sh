@@ -14,6 +14,7 @@ ATOMIC_ADD="${ATOMIC_ADD:-1}"
 MODEL_DIR="${MODEL_DIR:-/root/models/Qwen4-35B-A3B-AWQ-4bit}"
 COMPAT_DIR="${COMPAT_DIR:-/opt/cuda-compat-13-0}"
 SKIP_COMPAT="${SKIP_COMPAT:-0}"
+OFFLINE="${OFFLINE:-0}"
 EXTRA="${EXTRA:-}"
 NAME="vllm-qwen4-${MODE}"
 
@@ -49,6 +50,11 @@ if [ "$MTP" -gt 0 ]; then
   SPEC_ARGS=(--speculative-config "{\"method\":\"mtp\",\"num_speculative_tokens\":${MTP},\"index_share_for_mtp_iteration\":true}")
 fi
 
+OFFLINE_ARGS=()
+if [ "$OFFLINE" = "1" ]; then
+  OFFLINE_ARGS=(-e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1)
+fi
+
 BATCH_ARGS=()
 if [ -n "$BATCHED" ]; then
   BATCH_ARGS=(--max-num-batched-tokens "$BATCHED")
@@ -66,6 +72,7 @@ docker run -d --name "$NAME" \
   -p 8000:8000 \
   -e NVIDIA_DISABLE_REQUIRE=1 \
   -e VLLM_MARLIN_USE_ATOMIC_ADD="$ATOMIC_ADD" \
+  "${OFFLINE_ARGS[@]+"${OFFLINE_ARGS[@]}"}" \
   "${COMPAT_ARGS[@]+"${COMPAT_ARGS[@]}"}" \
   -v "${PATCH_FILE}:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ngram_embedding.py:ro" \
   --mount "type=bind,source=${MODEL_DIR},target=/models/qwen4-awq,readonly" \

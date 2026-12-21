@@ -13,6 +13,7 @@ E:\project\A100-qwen4-vllm\
 ├── README.md                              # 总览、TP=2 vs DP=2 选型、启动命令
 ├── 1-部署过程与踩坑排查手册.md            # 部署全流程与 6 个真实故障根因修复
 ├── 2-调优压测总结报告.md                  # R0–R7 全部实测矩阵、256K 压测、TP=2 vs DP=2
+├── 3-完整在线与纯离线部署手册.md          # Docker 镜像拉取、模型下载直链、全套纯离线打包部署指南
 ├── scripts\
 │   ├── setup_env.sh                       # 一键初始化：拉渡渡鸟镜像 + 提取 cuda-compat-13-0 + 生成 pread 补丁 + 验卡
 │   ├── dl_xbl916_mp.py                    # 4 进程×12 线程断点续传 + SHA-256 校验下载器
@@ -70,21 +71,31 @@ E:\project\A100-qwen4-vllm\
 
 ## 从 GitHub 零基础一键复现步骤
 
-> 说明：官方 `vllm/vllm-openai:qwen4` 镜像已预编译 `sm_80`（A100）及 Marlin 内核，**本次没有任何 C++/CUDA 源码编译**；对镜像的全部调整均为**只读外挂**（`cuda-compat-13-0` + `patches/ngram_embedding_pread.py`），已全部脚本化进仓库：
+> 说明：官方 `vllm/vllm-openai:qwen4` 镜像已预编译 `sm_80`（A100）及 Marlin 内核，**本次没有任何 C++/CUDA 源码编译**；对镜像的全部调整均为**只读外挂**（`cuda-compat-13-0` + `patches/ngram_embedding_pread.py`），已全部脚本化进仓库。
+>
+> - **vLLM 官方镜像**：`vllm/vllm-openai:qwen4`（国内加速渡渡鸟镜像：`swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/vllm/vllm-openai:qwen4`，约 `24.8 GB`）
+> - **大模型权重地址**：ModelScope [`xbl916/Qwen4-35B-A3B-AWQ-4bit`](https://www.modelscope.cn/models/xbl916/Qwen4-35B-A3B-AWQ-4bit)（`revision=1207`，`86` 文件，共 `63.93 GB`）
+> - **CUDA 前向兼容包**：[`cuda-compat-13-0_580.65.06-0ubuntu1_amd64.deb`](https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-compat-13-0_580.65.06-0ubuntu1_amd64.deb)（SHA-256 `1580848c4e09b91fb635b350791a39861c64526522c4607145c72f757dbb2368`）
+> - **完整打包与无外网纯离线部署指南**：见 [3-完整在线与纯离线部署手册.md](3-完整在线与纯离线部署手册.md)
 
 ```bash
-# 1. 拉取仓库并赋权
+# 1. 拉取部署仓库并赋权
 git clone https://github.com/tyloryang/A100-qwen4-vllm.git
 cd A100-qwen4-vllm
 chmod +x scripts/*.sh scripts/*.py
 
-# 2. 一键初始化镜像与运行环境（拉渡渡鸟镜像 + 下载校验 cuda-compat-13-0 + 生成 pread 补丁 + PyTorch/Marlin 冒烟）
+# 2. 拉取 Docker 镜像（国内推荐渡渡鸟镜像；setup_env.sh 内部也会自动执行这一步）
+docker pull swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/vllm/vllm-openai:qwen4
+docker tag swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/vllm/vllm-openai:qwen4 vllm/vllm-openai:qwen4
+docker rmi swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/vllm/vllm-openai:qwen4
+
+# 3. 提取 cuda-compat-13-0、生成 os.pread 补丁并验卡
 ./scripts/setup_env.sh
 
-# 3. 多进程断点续传下载并全量 SHA-256 校验 Qwen4-35B-A3B-AWQ-4bit (63.93 GB)
+# 4. 多进程断点续传下载并全量 SHA-256 校验 Qwen4-35B-A3B-AWQ-4bit (63.93 GB)
 PROCS=4 THREADS=12 OUT_DIR=/root/models/Qwen4-35B-A3B-AWQ-4bit python3 -u scripts/dl_xbl916_mp.py
 
-# 4. 启动服务（按需任选下面四档之一；若宿主机驱动 >= 570 且原生支持 CUDA 13.2，可加 SKIP_COMPAT=1）
+# 5. 启动服务（按需任选下面四档之一；若宿主机驱动 >= 570 可加 SKIP_COMPAT=1；模型路径可传 MODEL_DIR=...）
 ```
 
 ## 四档推荐启动命令
