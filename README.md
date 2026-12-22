@@ -14,11 +14,14 @@ E:\project\A100-qwen4-vllm\
 ├── 1-部署过程与踩坑排查手册.md            # 部署全流程与 6 个真实故障根因修复
 ├── 2-调优压测总结报告.md                  # R0–R7 全部实测矩阵、256K 压测、TP=2 vs DP=2
 ├── 3-完整在线与纯离线部署手册.md          # Docker 镜像拉取、模型下载直链、全套纯离线打包部署指南
+├── 4-DP2统一入口代理与模型选型评估.md     # DP=2 :8000 统一代理、cu129 核查、Qwen3.8 对比、打包耗时表
 ├── scripts\
 │   ├── setup_env.sh                       # 一键初始化：拉渡渡鸟镜像 + 提取 cuda-compat-13-0 + 生成 pread 补丁 + 验卡
 │   ├── dl_xbl916_mp.py                    # 4 进程×12 线程断点续传 + SHA-256 校验下载器
 │   ├── vllm_launch_opt.sh                 # TP=2 主部署启动脚本（支持 32K/256K、MTP 调参）
 │   ├── vllm_launch_dp_seq.sh              # DP=2 双容器错峰启动脚本（:8001 + :8002，256K）
+│   ├── dp2_proxy.py                       # 零依赖 Python :8000 反向代理（least-inflight + SSE + 粘性 + 鉴权）
+│   ├── nginx_dp2.conf                     # 宿主机 Nginx :8000 负载均衡与 SSE 模板
 │   ├── bench_vllm_opt.py                  # 32K 并发/Prefill/8 图识图/MTP 压测脚本
 │   ├── bench_256k.py                      # 256K 防缓存口令召回 + 高并发压测脚本
 │   └── bench_dp2.py                       # 双端口 DP=2（:8001 + :8002）并发压测脚本
@@ -106,6 +109,10 @@ PROCS=4 THREADS=12 OUT_DIR=/root/models/Qwen4-35B-A3B-AWQ-4bit python3 -u script
 # 先起卡 0 (:8001)，就绪后再自动起卡 1 (:8002)，避开同时加载撞 31G RAM Panic
 MAX_LEN=262144 MAX_SEQS=48 GPU_UTIL=0.95 BATCHED=4096 MTP=1 ATOMIC_ADD=1 \
   ./scripts/vllm_launch_dp_seq.sh
+
+# （可选）挂零依赖 :8000 统一入口代理（对外同 TP=2 一样只暴露 :8000；详见 4-DP2统一入口代理与模型选型评估.md）
+LISTEN_PORT=8000 BACKENDS=127.0.0.1:8001,127.0.0.1:8002 \
+  nohup python3 -u scripts/dp2_proxy.py > /root/dp2_proxy.log 2>&1 &
 ```
 
 ### B. `TP=2` `256K` 多路长文 / 单容器全能（`R4`：`5.52×` 满 `256K`，`c=32` `62.6 tok/s`，`c=128` `3,234.6 tok/s`）
